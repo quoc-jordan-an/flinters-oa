@@ -1,0 +1,6 @@
+campaign_id,date,impressions,clicks,spend,conversions
+CMP_ZERO_CONV,2025-01-01,1000,250,50.00,0
+CMP_ZERO_IMP,2025-01-01,0,0,10.00,5
+CMP_A,2025-01-01,200,20,40.00,2
+CMP_B,2025-01-01,100,10,30.00,3
+CMP_BAD,2025-01-01,nope,1,1.00,1

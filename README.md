@@ -32,6 +32,16 @@ Docker, with the current directory mounted at `/data`:
 docker run --rm -v "$PWD":/data aggregator --input /data/ad_data.csv --output /data/results
 ```
 
+## Tests
+
+From the repository root, after installing the requirements:
+
+```bash
+python -m unittest test.test_aggregator
+```
+
+The tests use the Python standard library and the small CSV files in `test/fixtures/`. They check campaign totals, CTR and CPA ranking, rounding, skipped bad rows, and the top-10 cutoff. They do not read `ad_data.csv`.
+
 ## Libraries used
 
 - DuckDB 1.2.2 scans the CSV and aggregates it outside the Python heap. The script caps DuckDB at 4 threads and a 512MB memory limit, and gives it a temporary directory so the engine can spill to disk.

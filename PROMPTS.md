@@ -141,3 +141,19 @@ the retries shouldnt just be for out of memory error, it should be for any error
 
 25. Agent Mode:
 can you make it more visiable in the README that ad_data.csv needs to be in the repo root directory?
+
+26. Plan Mode:
+create a new folder test/ create a test_aggregator.py and a few small test csv, so i can verify the program works correctly
+
+27. Plan Mode:
+update gitignore so that csv test file can start with test_prefix
+
+28. Agent Mode:
+update the readme to document how to run the test
+
+29. Agent Mode:
+whats the point of test/__init__.py?
+
+30. Agent Mode:
+can you put a comment in that file?
+also put a comment in each of the test case describing shortly of what each case tests?
