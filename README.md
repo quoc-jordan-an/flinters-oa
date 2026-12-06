@@ -49,8 +49,8 @@ The tests use the Python standard library and the small CSV files in `test/fixtu
 
 ## Processing time for the 1GB file
 
-One local run of `ad_data.csv` (1,043,304,870 bytes, 26,843,544 rows, 50 campaigns) finished in **1.819 seconds**. No rows were rejected. The same figures are in `benchmark.log`.
+`ad_data.csv` is 1,043,304,870 bytes (26,843,544 rows, 50 campaigns). No rows were rejected. With the current settings (512MB DuckDB limit, 4 threads, no retries), the four latest local runs in `benchmark.log` finished in **1.790**, **1.949**, **3.042**, and **3.356** seconds. The latest of those was **1.949 seconds**.
 
 ## Peak memory usage
 
-Peak resident set size for that run was **435.3 MB**, measured with `resource.getrusage` (`ru_maxrss`). DuckDB's own memory limit for the query was 512MB, with the scan limited to 4 threads. Process RSS also includes the Python interpreter and allocator memory outside that limit. DuckDB scanned the file from disk and returned only the grouped campaign totals.
+Peak resident set size for that latest run was **435.2 MB**, measured with `resource.getrusage` (`ru_maxrss`). DuckDB's own memory limit for the query was 512MB, with the scan limited to 4 threads. Process RSS also includes the Python interpreter and allocator memory outside that limit. DuckDB scanned the file from disk and returned only the grouped campaign totals.

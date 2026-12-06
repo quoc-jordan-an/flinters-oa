@@ -157,3 +157,6 @@ whats the point of test/__init__.py?
 30. Agent Mode:
 can you put a comment in that file?
 also put a comment in each of the test case describing shortly of what each case tests?
+
+31. Agent Mode:
+can you update the Processing time for the 1GB file section in the read me? benchmark.log has since then updated greatly
