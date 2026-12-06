@@ -1,0 +1,37 @@
+---
+description: Append every human-written prompt verbatim to PROMPTS.md, labeled with the active mode
+alwaysApply: true
+---
+
+# Record prompts
+
+On every human-written message, before any other work, append that prompt to `PROMPTS.md` at the repo root. Create the file if it does not exist.
+
+If this mode cannot edit files, skip the write. On the next turn that can edit files, before any other work, append every human prompt from this conversation that is not already in `PROMPTS.md`, in the order they were asked. This only works while that conversation is still in context. A new chat cannot recover prompts that were never written down.
+
+Record only a prompt a person wrote. Skip anything the agent, the editor, or an automatic action produced. That includes plan-execution instructions such as "Implement the plan as specified" and messages that only tell the agent how to update to-dos.
+
+## What to record
+
+- The prompt exactly as the person wrote it. Do not summarize, rewrite, trim, or correct it.
+- The mode the prompt was asked in: Agent, Plan, Ask, or Debug. If the session is in another mode, use that mode's name.
+- Only the person's request. Leave out system reminders, tool instructions, and other injected context.
+
+## Format
+
+Number entries in order, starting at 1. Leave one blank line between entries.
+
+```
+N. <Mode> Mode:
+<verbatim prompt>
+```
+
+Example:
+
+```
+1. Plan Mode:
+Add a login form to the settings page.
+
+2. Agent Mode:
+Wire the form to POST /api/login and show field errors.
+```
