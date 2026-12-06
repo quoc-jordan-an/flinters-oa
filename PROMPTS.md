@@ -65,3 +65,26 @@ if  file editing is blocked, the next time, you enter a mode that allows file ed
 
 10. Agent Mode:
 256 mb seems like a magic number, make is a constant in the code
+
+11. Agent Mode:
+add high level comments of each steps in the code i.e: 1. parse cli argument, 2. setup duckdb etc.
+
+12. Agent Mode:
+no need for the numbering in the comments
+
+13. Agent Mode:
+the output should be rounded, total_spending and CPA to the hundredth, and CTR to 4 decimal points.
+
+e.g
+campaign_id	total_impressions	total_clicks	total_spend	total_conversions	CTR	CPA
+CMP042	125000	6250	12500.50	625	0.0500	20.00
+
+and
+campaign_id	total_impressions	total_clicks	total_spend	total_conversions	CTR	CPA
+CMP007	450000	13500	13500.00	1350	0.0300	10.00
+
+14. Agent Mode:
+is it possible to round it in the sql query instead of python? is there any downside to that?
+
+15. Agent Mode:
+lets round in both sql and python so that we get the correct output format file, and the sql restult will look nice if someone want to test the query manually

@@ -17,3 +17,23 @@ rejected_rows: 0
 elapsed_seconds: 2.322
 peak_rss_mb: 536.4
 memory_limit: 256MB
+
+2026-12-06T06:09:10Z
+input: /home/jordan/code/flinters-oa/ad_data.csv
+input_bytes: 1043304870
+rows_aggregated: 26843544
+campaigns: 50
+rejected_rows: 0
+elapsed_seconds: 1.685
+peak_rss_mb: 598.0
+memory_limit: 256MB
+
+2026-12-06T06:16:38Z
+input: /home/jordan/code/flinters-oa/ad_data.csv
+input_bytes: 1043304870
+rows_aggregated: 26843544
+campaigns: 50
+rejected_rows: 0
+elapsed_seconds: 1.481
+peak_rss_mb: 506.4
+memory_limit: 256MB
