@@ -18,7 +18,7 @@ docker build -t aggregator .
 
 ## How to run
 
-From the repository root, with `ad_data.csv` in the current directory:
+**Put `ad_data.csv` in the repository root.** Run the commands below from that same directory.
 
 ```bash
 python aggregator.py --input ad_data.csv --output results/

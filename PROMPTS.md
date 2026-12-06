@@ -138,3 +138,6 @@ the number of retries set to be 3. What do you think?
 
 24. Agent Mode:
 the retries shouldnt just be for out of memory error, it should be for any error we would retries and print and write the error message to error.log
+
+25. Agent Mode:
+can you make it more visiable in the README that ad_data.csv needs to be in the repo root directory?
