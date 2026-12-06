@@ -37,3 +37,103 @@ rejected_rows: 0
 elapsed_seconds: 1.481
 peak_rss_mb: 506.4
 memory_limit: 256MB
+
+2026-12-06T06:33:50Z
+input: /home/jordan/code/flinters-oa/ad_data.csv
+input_bytes: 1043304870
+rows_aggregated: 26843544
+campaigns: 50
+rejected_rows: 0
+elapsed_seconds: 2.031
+peak_rss_mb: 506.0
+memory_limit: 256MB
+
+2026-12-06T06:33:59Z
+input: /home/jordan/code/flinters-oa/ad_data.csv
+input_bytes: 1043304870
+rows_aggregated: 26843544
+campaigns: 50
+rejected_rows: 0
+elapsed_seconds: 1.285
+peak_rss_mb: 537.2
+memory_limit: 256MB
+
+2026-12-06T06:34:04Z
+input: /home/jordan/code/flinters-oa/ad_data.csv
+input_bytes: 1043304870
+rows_aggregated: 26843544
+campaigns: 50
+rejected_rows: 0
+elapsed_seconds: 1.320
+peak_rss_mb: 567.1
+memory_limit: 256MB
+
+2026-12-06T06:37:35Z
+input: /home/jordan/code/flinters-oa/ad_data.csv
+input_bytes: 1043304870
+rows_aggregated: 26843544
+campaigns: 50
+rejected_rows: 0
+elapsed_seconds: 1.850
+peak_rss_mb: 435.7
+memory_limit: 512MB
+threads: 4
+
+2026-12-06T06:37:36Z
+input: /home/jordan/code/flinters-oa/ad_data.csv
+input_bytes: 1043304870
+rows_aggregated: 26843544
+campaigns: 50
+rejected_rows: 0
+elapsed_seconds: 1.819
+peak_rss_mb: 435.3
+memory_limit: 512MB
+threads: 4
+
+2026-12-06T07:25:17Z
+input: /home/jordan/code/flinters-oa/ad_data.csv
+input_bytes: 1043304870
+rows_aggregated: 26843544
+campaigns: 50
+rejected_rows: 0
+retries: 0
+elapsed_seconds: 3.356
+peak_rss_mb: 465.5
+memory_limit: 512MB
+threads: 4
+
+2026-12-06T07:27:36Z
+input: /home/jordan/code/flinters-oa/ad_data.csv
+input_bytes: 1043304870
+rows_aggregated: 26843544
+campaigns: 50
+rejected_rows: 0
+retries: 0
+elapsed_seconds: 3.042
+peak_rss_mb: 373.9
+memory_limit: 512MB
+threads: 4
+
+2026-12-06T07:27:43Z
+input: /home/jordan/code/flinters-oa/ad_data.csv
+input_bytes: 1043304870
+rows_aggregated: 26843544
+campaigns: 50
+rejected_rows: 0
+retries: 0
+elapsed_seconds: 1.790
+peak_rss_mb: 435.9
+memory_limit: 512MB
+threads: 4
+
+2026-12-06T07:27:54Z
+input: /home/jordan/code/flinters-oa/ad_data.csv
+input_bytes: 1043304870
+rows_aggregated: 26843544
+campaigns: 50
+rejected_rows: 0
+retries: 0
+elapsed_seconds: 1.949
+peak_rss_mb: 435.2
+memory_limit: 512MB
+threads: 4

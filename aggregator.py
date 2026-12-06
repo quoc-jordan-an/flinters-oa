@@ -12,7 +12,9 @@ from pathlib import Path
 
 import duckdb
 
-DUCKDB_MEMORY_LIMIT = "256MB"
+DUCKDB_MEMORY_LIMIT = "512MB"
+DUCKDB_THREADS = 4
+DUCKDB_MAX_RETRIES = 3
 
 OUTPUT_COLUMNS = [
     "campaign_id",
@@ -135,30 +137,35 @@ def rejected_row_count(connection):
     return int(count)
 
 
-def main():
-    # Parse the CLI arguments.
-    args = parse_args()
-    input_path = Path(args.input).resolve()
-    output_dir = Path(args.output).resolve()
+def utc_now():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    # Check the input file and prepare the output and spill directories.
-    if not input_path.is_file():
-        print("Input file not found: {0}".format(input_path), file=sys.stderr)
-        return 1
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-    temp_dir = output_dir / ".duckdb_tmp"
+def append_log(path, lines):
+    already_present = path.exists() and path.stat().st_size > 0
+    with open(path, "a", encoding="utf-8") as handle:
+        if already_present:
+            handle.write("\n")
+        handle.write("\n".join(lines))
+        handle.write("\n")
+
+
+def reset_temp_dir(temp_dir):
     if temp_dir.exists():
         shutil.rmtree(temp_dir)
     temp_dir.mkdir(parents=True)
 
-    # Set up DuckDB with a memory limit and a directory for spills.
-    started = time.perf_counter()
+
+def aggregate(input_path, temp_dir):
+    # Set up DuckDB. The memory limit is a ceiling for the scan, and the thread
+    # cap keeps that scan from growing with the machine's CPU count.
+    reset_temp_dir(temp_dir)
     connection = duckdb.connect(database=":memory:")
     try:
         connection.execute(
             "SET memory_limit = {0}".format(sql_quote(DUCKDB_MEMORY_LIMIT))
         )
+        connection.execute("SET threads = {0}".format(DUCKDB_THREADS))
         connection.execute("SET temp_directory = {0}".format(sql_quote(temp_dir)))
 
         # Aggregate the CSV by campaign. DuckDB scans the file from disk.
@@ -188,10 +195,69 @@ def main():
             """
         ).fetchone()
         rejected_rows = rejected_row_count(connection)
+        return ctr_rows, cpa_rows, summary, rejected_rows
     finally:
         # Close DuckDB and remove its temporary files.
         connection.close()
         shutil.rmtree(temp_dir, ignore_errors=True)
+
+
+def main():
+    # Parse the CLI arguments.
+    args = parse_args()
+    input_path = Path(args.input).resolve()
+    output_dir = Path(args.output).resolve()
+
+    # Check the input file and prepare the output directory.
+    if not input_path.is_file():
+        print("Input file not found: {0}".format(input_path), file=sys.stderr)
+        return 1
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    temp_dir = output_dir / ".duckdb_tmp"
+
+    # Retry the scan after any failure.
+    started = time.perf_counter()
+    retries = 0
+    result = None
+    for attempt in range(DUCKDB_MAX_RETRIES + 1):
+        try:
+            result = aggregate(input_path, temp_dir)
+            break
+        except Exception as exc:
+            message = "{0}: {1}".format(type(exc).__name__, exc)
+            print(message, file=sys.stderr)
+            append_log(
+                Path("error.log"),
+                [
+                    "{0} attempt {1}".format(utc_now(), attempt + 1),
+                    message,
+                ],
+            )
+            if attempt == DUCKDB_MAX_RETRIES:
+                elapsed = time.perf_counter() - started
+                append_log(
+                    Path("benchmark.log"),
+                    [
+                        utc_now(),
+                        "input: {0}".format(input_path),
+                        "input_bytes: {0}".format(input_path.stat().st_size),
+                        "status: failed",
+                        "retries: {0}".format(DUCKDB_MAX_RETRIES),
+                        "elapsed_seconds: {0:.3f}".format(elapsed),
+                        "peak_rss_mb: {0:.1f}".format(peak_rss_mb()),
+                        "memory_limit: {0}".format(DUCKDB_MEMORY_LIMIT),
+                        "threads: {0}".format(DUCKDB_THREADS),
+                    ],
+                )
+                return 1
+            retries += 1
+            print(
+                "Retry {0} of {1}.".format(retries, DUCKDB_MAX_RETRIES),
+                file=sys.stderr,
+            )
+
+    ctr_rows, cpa_rows, summary, rejected_rows = result
 
     # Write the two result CSVs.
     write_csv(output_dir / "top10_ctr.csv", ctr_rows)
@@ -206,32 +272,28 @@ def main():
     print("rows_aggregated: {0}".format(rows_aggregated))
     print("campaigns: {0}".format(campaigns))
     print("rejected_rows: {0}".format(rejected_rows))
+    print("retries: {0}".format(retries))
     print("elapsed_seconds: {0:.3f}".format(elapsed))
     print("peak_rss_mb: {0:.1f}".format(peak_mb))
     print("wrote: {0}".format(output_dir / "top10_ctr.csv"))
     print("wrote: {0}".format(output_dir / "top10_cpa.csv"))
 
-    log_path = Path("benchmark.log")
-    already_present = log_path.exists() and log_path.stat().st_size > 0
-    with open(log_path, "a", encoding="utf-8") as handle:
-        if already_present:
-            handle.write("\n")
-        handle.write(
-            "\n".join(
-                [
-                    datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "input: {0}".format(input_path),
-                    "input_bytes: {0}".format(input_path.stat().st_size),
-                    "rows_aggregated: {0}".format(rows_aggregated),
-                    "campaigns: {0}".format(campaigns),
-                    "rejected_rows: {0}".format(rejected_rows),
-                    "elapsed_seconds: {0:.3f}".format(elapsed),
-                    "peak_rss_mb: {0:.1f}".format(peak_mb),
-                    "memory_limit: {0}".format(DUCKDB_MEMORY_LIMIT),
-                ]
-            )
-        )
-        handle.write("\n")
+    append_log(
+        Path("benchmark.log"),
+        [
+            utc_now(),
+            "input: {0}".format(input_path),
+            "input_bytes: {0}".format(input_path.stat().st_size),
+            "rows_aggregated: {0}".format(rows_aggregated),
+            "campaigns: {0}".format(campaigns),
+            "rejected_rows: {0}".format(rejected_rows),
+            "retries: {0}".format(retries),
+            "elapsed_seconds: {0:.3f}".format(elapsed),
+            "peak_rss_mb: {0:.1f}".format(peak_mb),
+            "memory_limit: {0}".format(DUCKDB_MEMORY_LIMIT),
+            "threads: {0}".format(DUCKDB_THREADS),
+        ],
+    )
 
     return 0
 

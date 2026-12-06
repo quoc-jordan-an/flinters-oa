@@ -24,7 +24,7 @@ From the repository root, with `ad_data.csv` in the current directory:
 python aggregator.py --input ad_data.csv --output results/
 ```
 
-The command writes `results/top10_ctr.csv` and `results/top10_cpa.csv`, prints the elapsed time and peak memory, and appends those figures to `benchmark.log`.
+The command writes `results/top10_ctr.csv` and `results/top10_cpa.csv`, prints the elapsed time and peak memory, and appends those figures to `benchmark.log`, including how many times the scan was retried. If the scan fails, the script prints the error, appends it to `error.log`, and retries up to 3 times.
 
 Docker, with the current directory mounted at `/data`:
 
@@ -34,13 +34,13 @@ docker run --rm -v "$PWD":/data aggregator --input /data/ad_data.csv --output /d
 
 ## Libraries used
 
-- DuckDB 1.2.2 scans the CSV and aggregates it outside the Python heap. The script sets DuckDB's memory limit to 256MB and gives it a temporary directory so the engine can spill to disk.
+- DuckDB 1.2.2 scans the CSV and aggregates it outside the Python heap. The script caps DuckDB at 4 threads and a 512MB memory limit, and gives it a temporary directory so the engine can spill to disk.
 - The Python standard library supplies `argparse`, `csv`, `resource`, `shutil`, `time`, `datetime`, and `pathlib`.
 
 ## Processing time for the 1GB file
 
-One local run of `ad_data.csv` (1,043,304,870 bytes, 26,843,544 rows, 50 campaigns) finished in **1.921 seconds**. No rows were rejected. The same figures are in `benchmark.log`.
+One local run of `ad_data.csv` (1,043,304,870 bytes, 26,843,544 rows, 50 campaigns) finished in **1.819 seconds**. No rows were rejected. The same figures are in `benchmark.log`.
 
 ## Peak memory usage
 
-Peak resident set size for that run was **567.1 MB**, measured with `resource.getrusage` (`ru_maxrss`). DuckDB's own memory limit for the query was 256MB. Process RSS also includes the Python interpreter and allocator memory outside that limit. DuckDB scanned the file from disk and returned only the grouped campaign totals.
+Peak resident set size for that run was **435.3 MB**, measured with `resource.getrusage` (`ru_maxrss`). DuckDB's own memory limit for the query was 512MB, with the scan limited to 4 threads. Process RSS also includes the Python interpreter and allocator memory outside that limit. DuckDB scanned the file from disk and returned only the grouped campaign totals.

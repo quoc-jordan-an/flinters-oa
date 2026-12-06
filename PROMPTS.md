@@ -88,3 +88,53 @@ is it possible to round it in the sql query instead of python? is there any down
 
 15. Agent Mode:
 lets round in both sql and python so that we get the correct output format file, and the sql restult will look nice if someone want to test the query manually
+
+16. Agent Mode:
+i ran into memory problems when i run using docker
+docker run --rm -v "$PWD":/data aggregator --input /data/ad_data.csv --output /data/results
+Traceback (most recent call last):
+  File "/app/aggregator.py", line 240, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/app/aggregator.py", line 165, in main
+    connection.execute(TOTALS_SQL, [str(input_path)])
+duckdb.duckdb.OutOfMemoryException: Out of Memory Error: could not allocate block of size 30.5 MiB (221.4 MiB/244.1 MiB used)
+
+the runs in docker are flaky, somtimes there isn't any problem. I'm thinking of increasing the memory limit, but do you have a better solution?
+
+17. Agent Mode:
+does it mean we would have to manually raise the limit as the input file gets bigger/harder to aggregate?
+
+18. Agent Mode:
+why does this error only shows up when i run using docker? 
+
+docker run --rm -v "$PWD":/data aggregator --input /data/ad_data.csv --output /data/results
+Traceback (most recent call last):
+  File "/app/aggregator.py", line 240, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/app/aggregator.py", line 165, in main
+    connection.execute(TOTALS_SQL, [str(input_path)])
+duckdb.duckdb.OutOfMemoryException: Out of Memory Error: could not allocate block of size 30.5 MiB (221.4 MiB/244.1 MiB used)
+
+19. Agent Mode:
+i know, its the old script, what i meant is that why in the old script, running it using python doesn't encounter that error compare to running using docker, i ran into memory error twice? is there anything i need to configure in the docker file? when duckdb ran out of memory, shouldnt it just write to the temp file?
+
+20. Agent Mode:
+can you give a toy example to explain "When the overlap stays a little lower, the same command succeeds. A Docker bind mount reads the file more slowly than a local disk, so those thread buffers stay in use together more often."?
+
+how i understand is that duckdb scan the csv in parralel with 4 thread, the memory is approaching its limit and it needs another 30mb of memory but there isn't one so it fails (shouldnt it use memory from somewhere instead of crashing thr program?)
+
+21. Agent Mode:
+i see, so it's the thread count that is the problem? is there a point to setting the memory limit and limit the thread count? just let duckdb use as much resource as the user's machine offers
+
+22. Agent Mode:
+is 4 thread a bit too low? if we handle bigger files in the future would this be an isssue and slow down our processing time?
+
+23. Agent Mode:
+i really dislike that when duckdb ran out of memory, it just crashed and we have to re run manually. I think we should: implement auto rerun in the script, log the number of retries in benchmark per run, and write to a separate file call error.log for the error message
+
+the number of retries set to be 3. What do you think?
+
+24. Agent Mode:
+the retries shouldnt just be for out of memory error, it should be for any error we would retries and print and write the error message to error.log
